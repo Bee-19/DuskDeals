@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ClosingBite theme tokens - LOCKED (copied from the original app). See docs/DESIGN.md */
+:root {
+  --font-jakarta: "Plus Jakarta Sans";
+  --paper: 246 244 240;      /* page bg */
+  --card: 255 255 255;
+  --ink: 21 19 15;
+  --muted: 138 110 98;       /* warm secondary text */
+  --faint: 181 167 158;
+  --line: 239 233 226;
+  --tint: 255 226 214;       /* peach header */
+  --tint-2: 255 200 180;
+  --brand: 255 90 54;        /* coral */
+  --brand-soft: 255 241 235;
+  --brand-ink: 214 74 34;
+  --ok: 30 122 60;
+  --ok-soft: 234 247 238;
+  --warn: 180 35 24;
+  --warn-soft: 253 236 236;
+}
+html.dark { color-scheme: dark; }
+.dark {
+  --paper: 17 16 16;
+  --card: 28 26 23;
+  --ink: 246 244 240;
+  --muted: 176 164 156;
+  --faint: 120 110 103;
+  --line: 44 41 37;
+  --tint: 48 32 26;
+  --tint-2: 70 44 34;
+  --brand: 255 106 72;
+  --brand-soft: 58 32 24;
+  --brand-ink: 255 150 120;
+  --ok: 110 214 140;
+  --ok-soft: 20 44 28;
+  --warn: 255 120 110;
+  --warn-soft: 58 24 24;
+}
+html { -webkit-tap-highlight-color: transparent; }
+body { background: rgb(var(--paper)); color: rgb(var(--ink)); }
+
+/* Leaflet popups in ClosingBite style */
+.leaflet-popup-content-wrapper { border-radius: 18px; box-shadow: 0 10px 30px rgba(21,19,15,.18); }
+.leaflet-popup-content { margin: 12px 14px; }
+.leaflet-container { font-family: var(--font-jakarta), system-ui, sans-serif; }
+.leaflet-control-attribution { font-size: 9px; border-radius: 8px 0 0 0; }
+
+/* soften OSM colours to sit with the warm palette; invert for dark mode */
+.leaflet-tile-pane { filter: saturate(0.75) sepia(0.12); }
+.cb-map-dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6); }
+
+/* Ready-made classes (same look as the original app) */
+@layer components {
+  .cb-card { @apply rounded-3xl bg-card shadow-card; }
+  .btn-primary { @apply flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand px-5 text-sm font-extrabold text-white active:scale-[0.98] disabled:opacity-60; }
+  .btn-ghost { @apply flex h-12 items-center justify-center gap-2 rounded-2xl border border-line bg-card px-5 text-sm font-bold text-ink hover:bg-paper disabled:opacity-60; }
+  .input { @apply w-full rounded-2xl border border-line bg-paper px-4 py-3 text-sm text-ink outline-none placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/20; }
+  .label { @apply mb-1.5 block text-xs font-bold text-muted; }
+}

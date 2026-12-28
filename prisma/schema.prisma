@@ -1,0 +1,140 @@
+// ClosingBite database schema
+// OWNER: Nouman (Member 1). Only Nouman edits this file.
+// Need a new column? Ask Nouman, don't change it yourself.
+//
+// After any change: npx prisma migrate dev --name what_you_changed
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  CUSTOMER
+  MERCHANT
+}
+
+enum ListingStatus {
+  LIVE
+  SOLD_OUT
+  CLOSED
+  EXPIRED
+}
+
+enum OrderStatus {
+  RESERVED
+  COLLECTED
+  CANCELLED
+  NO_SHOW
+}
+
+// 1. User - one row per account. Same id as Supabase auth.users.
+//    Filled automatically by the trigger in supabase/auth-trigger.sql
+model User {
+  id        String   @id @db.Uuid
+  email     String   @unique
+  name      String?
+  role      Role?    // null until the user picks Customer / Shop on /role
+  createdAt DateTime @default(now())
+
+  shop   Shop?
+  orders Order[]
+}
+
+// 2. Shop - one shop per merchant (Fatima)
+model Shop {
+  id          String   @id @default(uuid()) @db.Uuid
+  ownerId     String   @unique @db.Uuid
+  name        String
+  category    String   // Bakery, Cafe, Restaurant ...
+  address     String
+  lat         Float
+  lng         Float
+  closingTime String?  // "22:30"
+  createdAt   DateTime @default(now())
+
+  owner     User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  listings  Listing[]
+  templates ListingTemplate[]
+  orders    Order[]
+
+  @@index([category])
+  @@index([lat, lng])
+}
+
+// 3. Listing - leftover food posted tonight (Munazza)
+model Listing {
+  id            String        @id @default(uuid()) @db.Uuid
+  shopId        String        @db.Uuid
+  title         String
+  description   String?
+  originalPrice Int           // in Rs
+  price         Int           // discounted price in Rs
+  quantity      Int
+  quantityLeft  Int           // goes down when someone reserves
+  pickupStart   DateTime
+  pickupEnd     DateTime
+  status        ListingStatus @default(LIVE)
+  createdAt     DateTime      @default(now())
+
+  shop  Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  items OrderItem[]
+
+  @@index([shopId])
+  @@index([status, pickupEnd])
+}
+
+// 4. ListingTemplate - "post this every day" (Munazza)
+model ListingTemplate {
+  id            String  @id @default(uuid()) @db.Uuid
+  shopId        String  @db.Uuid
+  title         String
+  originalPrice Int
+  price         Int
+  quantity      Int
+  startTime     String  // "21:00" local time - when to auto-post
+  pickupEndTime String  // "22:30"
+  active        Boolean @default(true)
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId])
+}
+
+// 5. Order - one reservation (shared: Nouman / Fatima / Munazza / Batool)
+model Order {
+  id          String      @id @default(uuid()) @db.Uuid
+  userId      String      @db.Uuid
+  shopId      String      @db.Uuid
+  pickupCode  String      @unique // e.g. "CB-4821"
+  status      OrderStatus @default(RESERVED)
+  total       Int         // in Rs, paid at the shop
+  createdAt   DateTime    @default(now())
+  collectedAt DateTime?
+
+  user  User        @relation(fields: [userId], references: [id])
+  shop  Shop        @relation(fields: [shopId], references: [id])
+  items OrderItem[]
+
+  @@index([userId])
+  @@index([shopId, status])
+}
+
+// 6. OrderItem - which listings are in an order
+model OrderItem {
+  id        String @id @default(uuid()) @db.Uuid
+  orderId   String @db.Uuid
+  listingId String @db.Uuid
+  qty       Int
+  price     Int    // price at the time of reserving
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id])
+
+  @@index([orderId])
+}
