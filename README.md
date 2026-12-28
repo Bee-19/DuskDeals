@@ -1,9 +1,9 @@
-# ClosingBite
+# DuskDeals
 
 Bakeries, cafés and restaurants post leftover food at a discount before closing time.
 Customers find nearby deals, reserve online, get a pickup code, and pay at the shop.
 
-**ADS Lab (CS431L) · Section V-12 · Instructor: Muhammad Husnain Aslam**
+**ADS Lab (CS431L) · Section V-14 · Instructor: Muhammad Abdullah Fiaz**
 
 ---
 
@@ -11,11 +11,8 @@ Customers find nearby deals, reserve online, get a pickup code, and pay at the s
 
 | Member | Module | Your files |
 |---|---|---|
-| **Nouman** | Login system + Making orders | `prisma/`, `supabase/auth-trigger.sql`, `authService.ts`, `middleware.ts`, `/role`, `/profile`, `/reserve/[id]`, `/orders/[id]`, `createOrder()`, `cancelOrder()`, `getOrder()` |
-| **Fatima** | Shop owner panel | `shopService.ts`, `reportService.ts`, `/merchant`, `/merchant/shop`, `/merchant/orders`, `/merchant/reports`, `/orders`, Google login, `auth/callback` |
-| **Munazza** | Sign up + Posting food | `listingService.ts`, `/merchant/listings`, `/merchant/templates`, `/api/cron`, `/signup`, `/verify-email`, `markNoShows()` |
-| **Batool** | Sign in + Customer browsing | `browseService.ts`, `/` (home), `/map`, `/shop/[id]`, `/signin`, `/forgot-password`, `/reset-password`, `LogoutButton` |
-| **Safiullah** | Order flow testing | Explains and tests reserve, pickup code and cancel |
+| **Munazza** | Sign up + Posting food | `listingService.ts`, `/merchant/listings`, `/merchant/templates`, `/api/cron`, `/signup`, `/verify-email`, `markNoShows()` Login system + Making orders | `prisma/`, `supabase/auth-trigger.sql`, `authService.ts`, `middleware.ts`, `/role`, `/profile`, `/reserve/[id]`, `/orders/[id]`, `createOrder()`, `cancelOrder()`, `getOrder()` | Order flow testing |
+| **Batool** | Sign in + Customer browsing | `browseService.ts`, `/` (home), `/map`, `/shop/[id]`, `/signin`, `/forgot-password`, `/reset-password`, `LogoutButton` | Shop owner panel | `shopService.ts`, `reportService.ts`, `/merchant`, `/merchant/shop`, `/merchant/orders`, `/merchant/reports`, `/orders`, Google login, `auth/callback`| Explains and tests reserve, pickup code and cancel |
 
 Every file starts with an `OWNER:` comment.
 
@@ -112,7 +109,7 @@ src/
 ## Team rules
 
 1. **Never push to `main`.** Work on your branch, open a Pull Request.
-2. **Only Nouman edits `prisma/schema.prisma`.** Need a column? Ask.
+2. **Only Batool edits `prisma/schema.prisma`.** Need a column? Ask.
 3. **Don't change the theme** (`globals.css`, `tailwind.config.ts`, `components/layout`, `components/ui`). It is copied from the original app.
 4. **Don't change someone else's function.** If you need something different, ask them.
 5. **Never push `.env`.** It has our database password.
