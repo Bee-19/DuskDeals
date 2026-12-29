@@ -1,6 +1,6 @@
 -- ============================================================
 -- Run ONCE in Supabase -> SQL Editor, AFTER `npx prisma migrate dev`.
--- OWNER: Nouman
+-- OWNER: Batool
 -- ============================================================
 
 -- 1) AUTH TRIGGER
