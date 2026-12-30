@@ -1,9 +1,11 @@
 "use client";
-// OWNER: Nouman - quantity picker + Reserve button on /reserve/[listingId]
+// OWNER: Batool - quantity picker + Reserve button. Reserving runs the PL/pgSQL
+// function public.place_order (05_logic.sql) through supabase.rpc()
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Minus, Plus } from "lucide-react";
 import { formatPKR } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/client";
 
 export default function ReserveForm({ listingId, price, maxQty }: { listingId: string; price: number; maxQty: number }) {
   const router = useRouter();
@@ -16,15 +18,18 @@ export default function ReserveForm({ listingId, price, maxQty }: { listingId: s
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: [{ listingId, qty }] }),
+      // One call = one transaction in PostgreSQL: check stock, take it, make the code, save the order
+      const supabase = createClient();
+      const { data, error: rpcError } = await supabase.rpc("place_order", {
+        p_listing_id: listingId,
+        p_qty: qty,
       });
-      const data = await res.json();
-      if (res.status === 401) return router.push(`/signin?next=/reserve/${listingId}`);
-      if (!res.ok) throw new Error(data.error ?? "Could not reserve");
-      router.replace(`/orders/${data.order.id}`);
+      if (rpcError) {
+        if (rpcError.message.includes("sign in")) return router.push(`/signin?next=/reserve/${listingId}`);
+        throw new Error(rpcError.message);
+      }
+      const { orderId } = data as { orderId: string; pickupCode: string };
+      router.replace(`/orders/${orderId}`);
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not reserve");

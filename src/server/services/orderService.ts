@@ -224,3 +224,9 @@ export async function markNoShows(): Promise<number> {
   });
   return result.count;
 }
+
+/** Scalar PL/pgSQL function public.customer_total_saved (05_logic.sql): money saved on collected orders. */
+export async function getTotalSaved(userId: string): Promise<number> {
+  const rows = await prisma.$queryRaw<{ saved: number }[]>`SELECT public.customer_total_saved(${userId}::uuid) AS saved`;
+  return Number(rows[0]?.saved ?? 0);
+}
