@@ -1,6 +1,7 @@
+// OWNER: Batool | My orders - total saved comes from a PL/pgSQL function
 import Link from "next/link";
 import { requireRole } from "@/server/services/authService";
-import { getMyOrders } from "@/server/services/orderService";
+import { getMyOrders, getTotalSaved } from "@/server/services/orderService";
 import { cn, formatPKR, formatTime } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -22,12 +23,10 @@ const STATUS_LABEL: Record<string, string> = {
 
 export default async function MyOrdersPage() {
   const user = await requireRole("CUSTOMER");
-  const orders = await getMyOrders(user.id);
-
-  // Total saved counts only orders the customer actually collected
-  const totalSaved = orders
-    .filter((o) => o.status === "COLLECTED")
-    .reduce((sum, o) => sum + (o.saved ?? 0), 0);
+  const [orders, totalSaved] = await Promise.all([
+    getMyOrders(user.id),
+    getTotalSaved(user.id), // scalar function public.customer_total_saved (only collected orders)
+  ]);
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
